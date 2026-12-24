@@ -112,8 +112,3 @@ images/
 
 ## 🔒 Privacy
 All OAuth tokens and cache files are stored **locally on your machine only** and are never sent to any third-party server. The screenshot above uses demo accounts to protect user privacy.
-
----
-
-## 🙏 Credits
-Built on top of the open-source [antigravity-usage](https://github.com/skainguyen1412/antigravity-usage) project by **skainguyen1412** under the **MIT** License.
