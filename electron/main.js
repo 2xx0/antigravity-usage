@@ -106,7 +106,7 @@ ipcMain.handle('add-account', async (event) => {
       const urlMatch = text.match(/https:\/\/accounts\.google\.com\S+/);
       if (urlMatch && urlMatch[0] !== foundUrl) {
         foundUrl = urlMatch[0];
-        sendProgress('تم فتح المتصفح — أكمل تسجيل الدخول بحساب Google', foundUrl);
+        sendProgress('Browser opened — complete Google sign-in to continue', foundUrl);
       }
       const emailMatch = text.match(/Logged in successfully as ([^\s!]+)/i);
       if (emailMatch) {
@@ -131,7 +131,7 @@ ipcMain.handle('add-account', async (event) => {
         settled = true;
         try { proc.kill(); } catch {}
         activeLoginProc = null;
-        reject(new Error('انتهت مهلة تسجيل الدخول (3 دقائق)'));
+        reject(new Error('Login timed out (3 minutes)'));
       }
     }, 180000);
 
@@ -147,7 +147,7 @@ ipcMain.handle('add-account', async (event) => {
       if (code === 0) {
         resolve({ ok: true, email });
       } else {
-        const cleanErr = (stderr || stdout).trim().split('\n').pop() || `فشل تسجيل الدخول (code ${code})`;
+        const cleanErr = (stderr || stdout).trim().split('\n').pop() || `Login failed (exit code ${code})`;
         reject(new Error(cleanErr));
       }
     });
@@ -172,7 +172,7 @@ ipcMain.handle('fetch-quota', async (_event, args) => {
 
     const timeout = setTimeout(() => {
       proc.kill();
-      reject(new Error('انتهت مهلة الاتصال (15 ثانية)'));
+      reject(new Error('CLI request timed out (15s)'));
     }, 15000);
 
     proc.on('close', code => {
@@ -183,11 +183,11 @@ ipcMain.handle('fetch-quota', async (_event, args) => {
       try {
         const jsonMatch = stdout.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
         if (!jsonMatch) {
-          return reject(new Error('لم يتم العثور على بيانات JSON صالحة'));
+          return reject(new Error('No valid JSON found in CLI output'));
         }
         resolve(JSON.parse(jsonMatch[0]));
       } catch (e) {
-        reject(new Error('فشل قراءة البيانات: ' + e.message));
+        reject(new Error('Failed to parse JSON: ' + e.message));
       }
     });
   });

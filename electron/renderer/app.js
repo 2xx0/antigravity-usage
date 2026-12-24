@@ -158,7 +158,7 @@ function strokeColorForLevel(level) {
 
 function render(data) {
   if (!Array.isArray(data) || data.length === 0) {
-    content.innerHTML = `<div class="empty-state"><h3>لا توجد حسابات مطابقة</h3><p>جرّب تغيير البحث أو الفلتر</p></div>`;
+    content.innerHTML = `<div class="empty-state"><h3>No matching accounts</h3><p>Try adjusting your search or filter.</p></div>`;
     return;
   }
 
@@ -191,7 +191,7 @@ function render(data) {
 
     let bodyHtml = '';
     if (acc.status === 'error') {
-      bodyHtml = `<div class="error-msg">${acc.error || 'حدث خطأ أثناء جلب البيانات'}</div>`;
+      bodyHtml = `<div class="error-msg">${acc.error || 'Failed to fetch account data'}</div>`;
     } else if (models.length) {
       bodyHtml = `<div class="models-list">` + models.map(m => {
         const hasPct = m.remainingPercentage !== undefined && m.remainingPercentage !== null;
@@ -205,7 +205,7 @@ function render(data) {
               <span class="model-name" title="${m.label}">${m.label}</span>
               <div class="model-badges">
                 <span class="pct-badge ${lvl}">${pctText}</span>
-                <span class="reset-pill" title="الوقت المتبقي للتجديد">
+                <span class="reset-pill" title="Time until reset">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                   ${formatTime(m.timeUntilResetMs)}
                 </span>
@@ -218,7 +218,7 @@ function render(data) {
         `;
       }).join('') + `</div>`;
     } else {
-      bodyHtml = `<div class="empty-state" style="padding:24px 0;"><p>لا توجد نماذج متاحة</p></div>`;
+      bodyHtml = `<div class="empty-state" style="padding:24px 0;"><p>No model data available</p></div>`;
     }
 
     card.innerHTML = `
@@ -230,16 +230,16 @@ function render(data) {
         <div class="card-title-wrap">
           <div class="email-row">
             <span class="card-email" title="${acc.email}">${acc.email}</span>
-            <button class="copy-btn" data-copy="${acc.email}" title="نسخ الإيميل">
+            <button class="copy-btn" data-copy="${acc.email}" title="Copy email">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
           </div>
           <div class="meta-row">
-            ${acc.isActive ? '<span class="chip active">● نشط</span>' : ''}
+            ${acc.isActive ? '<span class="chip active">● Active</span>' : ''}
             <span class="chip ${sourceClass}">${sourceLabel}</span>
           </div>
         </div>
-        <div class="gauge" title="أدنى رصيد متبقٍ">
+        <div class="gauge" title="Lowest remaining quota">
           <svg viewBox="0 0 46 46">
             <circle class="gauge-bg" cx="23" cy="23" r="19"/>
             <circle class="gauge-fg" cx="23" cy="23" r="19"
@@ -258,7 +258,7 @@ function render(data) {
     card.querySelector('.copy-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       navigator.clipboard?.writeText(acc.email);
-      showToast(`تم نسخ: ${acc.email}`);
+      showToast(`Copied: ${acc.email}`);
     });
 
     grid.appendChild(card);
@@ -291,7 +291,7 @@ function setBusy(busy, text) {
 }
 
 async function load(refresh = false) {
-  setBusy(true, refresh ? 'جاري تحديث البيانات من Google...' : 'جاري تحميل الحسابات...');
+  setBusy(true, refresh ? 'Refreshing quotas from Google...' : 'Loading accounts...');
   if (!allData.length) renderSkeleton();
 
   try {
@@ -314,17 +314,17 @@ async function load(refresh = false) {
     render(getFilteredSortedData());
 
     const now = new Date();
-    lastUpdated.textContent = `آخر تحديث: ${now.toLocaleTimeString('en-US', { hour12: true })}`;
-    setBusy(false, `تم تحميل ${allData.length} حسابات بنجاح`);
-    if (refresh) showToast('تم تحديث جميع الحسابات ✓');
+    lastUpdated.textContent = `Last updated: ${now.toLocaleTimeString('en-US', { hour12: true })}`;
+    setBusy(false, `Loaded ${allData.length} account(s)`);
+    if (refresh) showToast('All accounts refreshed ✓');
   } catch (e) {
     liveDot.classList.remove('busy');
     liveDot.classList.add('err');
     refreshBtn.disabled = false;
     refreshBtn.classList.remove('loading');
-    statusText.textContent = 'فشل التحديث';
+    statusText.textContent = 'Refresh failed';
     content.innerHTML = `<div class="error-msg">Error: ${e.message}</div>`;
-    showToast('حدث خطأ أثناء التحديث');
+    showToast('Failed to refresh accounts');
   }
 }
 
@@ -340,27 +340,27 @@ if (window.api?.onLoginProgress) {
 
 addAccountBtn?.addEventListener('click', async () => {
   if (!window.api?.addAccount) {
-    showToast('إضافة الحساب متاحة داخل تطبيق سطح المكتب فقط');
+    showToast('Add Account is only available in the desktop app');
     return;
   }
 
   currentAuthUrl = null;
   openAuthUrlBtn.style.display = 'none';
-  loginModalText.textContent = 'جاري فتح المتصفح لإكمال تسجيل الدخول بحساب Google...';
+  loginModalText.textContent = 'Opening browser to complete Google sign-in...';
   loginModal.classList.add('open');
   addAccountBtn.disabled = true;
 
   try {
     const res = await window.api.addAccount();
     loginModal.classList.remove('open');
-    showToast(res?.email ? `تمت إضافة الحساب: ${res.email}` : 'تمت إضافة الحساب بنجاح ✓');
+    showToast(res?.email ? `Added account: ${res.email}` : 'Account added successfully ✓');
     await load(true);
   } catch (e) {
     loginModal.classList.remove('open');
     if (e.message === 'CANCELLED') {
-      showToast('تم إلغاء إضافة الحساب');
+      showToast('Account login cancelled');
     } else {
-      showToast(`فشل تسجيل الدخول: ${e.message}`);
+      showToast(`Login failed: ${e.message}`);
     }
   } finally {
     addAccountBtn.disabled = false;
