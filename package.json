@@ -8,6 +8,7 @@
     "antigravity-usage": "dist/index.js"
   },
   "scripts": {
+    "electron": "electron electron/main.js",
     "build": "tsup",
     "dev": "tsx src/index.ts",
     "test": "vitest run",
@@ -37,11 +38,13 @@
     "@types/inquirer": "^9.0.9",
     "cli-table3": "^0.6.5",
     "commander": "^12.1.0",
+    "express": "^5.3.0",
     "inquirer": "^9.3.8",
     "open": "^10.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "electron": "^45.8.2",
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",

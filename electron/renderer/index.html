@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Usage</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient animated background -->
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Custom frameless title bar -->
+  <div class="titlebar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="url(#g1)" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 7L16.2 9.5V14.5L12 17L7.8 14.5V9.5L12 7Z" fill="url(#g1)" opacity="0.85"/>
+          <defs>
+            <linearGradient id="g1" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#60a5fa"/>
+              <stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Antigravity Quota</span>
+        <span class="brand-sub">لوحة مراقبة الحسابات والرصيد</span>
+      </div>
+    </div>
+
+    <div class="win-controls">
+      <button class="win-btn" id="winMin" title="تصغير" aria-label="Minimize">
+        <svg viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="1.2" rx="0.6" fill="currentColor"/></svg>
+      </button>
+      <button class="win-btn" id="winMax" title="تكبير" aria-label="Maximize">
+        <svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+      </button>
+      <button class="win-btn win-close" id="winClose" title="إغلاق" aria-label="Close">
+        <svg viewBox="0 0 12 12"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary KPI bar + controls -->
+  <section class="topbar">
+    <div class="kpi-row" id="kpiRow">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">إجمالي الحسابات</span>
+          <span class="kpi-value" id="kpiTotal">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">حسابات متاحة</span>
+          <span class="kpi-value" id="kpiHealthy">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">منخفضة / غير معروف</span>
+          <span class="kpi-value" id="kpiLow">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">أقرب تجديد</span>
+          <span class="kpi-value mono" dir="ltr" id="kpiReset">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="ابحث عن حساب..." dir="auto" />
+      </div>
+
+      <div class="filter-pills" role="tablist">
+        <button class="pill active" data-filter="all">الكل</button>
+        <button class="pill" data-filter="active">النشط</button>
+        <button class="pill" data-filter="healthy">متاح</button>
+        <button class="pill" data-filter="low">منخفض</button>
+      </div>
+
+      <div class="toolbar-right">
+        <label class="switch" title="إظهار نماذج الإكمال التلقائي">
+          <input type="checkbox" id="allModels" />
+          <span class="slider"></span>
+          <span class="switch-label">نماذج الإكمال</span>
+        </label>
+
+        <select id="sortSelect" class="sort-select" aria-label="ترتيب">
+          <option value="remaining">الأعلى رصيداً</option>
+          <option value="reset">أقرب تجديد</option>
+          <option value="name">حسب الإيميل</option>
+        </select>
+
+        <button class="add-btn" id="addAccountBtn" title="إضافة حساب Google جديد">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>إضافة حساب</span>
+        </button>
+
+        <button class="refresh-btn" id="refresh">
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>تحديث</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main scrollable content (scrollbar completely hidden) -->
+  <main id="content" class="scroll-area"></main>
+
+  <!-- Subtle status footer -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="statusText">جاهز</span>
+    </div>
+    <div class="status-right" id="lastUpdated">آخر تحديث: —</div>
+  </footer>
+
+  <!-- Add Account Modal -->
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <div class="modal-icon">
+        <div class="modal-ring"></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+      <h3 id="loginModalTitle">إضافة حساب Google جديد</h3>
+      <p id="loginModalText">تم بدء تسجيل الدخول — سيتم فتح المتصفح لإكمال المصادقة تلقائياً...</p>
+      <div class="modal-actions">
+        <button class="modal-link-btn" id="openAuthUrlBtn" style="display:none;">فتح الرابط يدوياً</button>
+        <button class="modal-cancel-btn" id="cancelLoginBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -27,6 +27,7 @@ interface QuotaOptions {
   account?: string
   refresh?: boolean
   allModels?: boolean
+  details?: boolean
 }
 
 /**
@@ -178,7 +179,7 @@ async function fetchAllAccountsQuota(options: QuotaOptions): Promise<void> {
   if (options.json) {
     console.log(JSON.stringify(results, null, 2))
   } else {
-    renderAllQuotaTable(results, { allModels: options.allModels })
+    renderAllQuotaTable(results, { allModels: options.allModels, details: options.details })
   }
 }
 
@@ -290,6 +291,11 @@ function handleQuotaError(err: unknown): never {
 }
 
 export async function quotaCommand(options: QuotaOptions): Promise<void> {
+  // Treat `quota all` argument as --all flag
+  if (options.account && options.account.toLowerCase() === 'all') {
+    options.all = true
+    options.account = undefined
+  }
   if (options.all) {
     await fetchAllAccountsQuota(options)
   } else {

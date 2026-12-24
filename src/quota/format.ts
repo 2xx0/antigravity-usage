@@ -18,9 +18,13 @@ export interface FormatOptions {
 function formatTimeUntilReset(ms?: number): string {
   if (ms === undefined || ms <= 0) return 'N/A'
 
-  const hours = Math.floor(ms / (1000 * 60 * 60))
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
   const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60))
 
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`
+  }
   if (hours > 0) {
     return `${hours}h ${minutes}m`
   }

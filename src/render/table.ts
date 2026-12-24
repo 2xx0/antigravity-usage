@@ -4,7 +4,7 @@
 
 import Table from 'cli-table3'
 import type { AccountSummary } from '../accounts/types.js'
-import type { QuotaSnapshot } from '../quota/types.js'
+import type { QuotaSnapshot, ModelQuotaInfo } from '../quota/types.js'
 
 /**
  * Format relative time (e.g., "2 hours ago")
@@ -139,6 +139,7 @@ function formatQuotaRemainingBar(remainingPercentage: number | undefined): strin
  */
 export interface RenderOptions {
   allModels?: boolean
+  details?: boolean
 }
 
 /**
@@ -287,6 +288,82 @@ export function renderAllQuotaTable(results: AllAccountsQuotaResult[], options: 
 
   console.log('\n[*] = active account')
   console.log('💡 Use --refresh to fetch latest data\n')
+
+  // Per-account model details with exact reset times
+  renderAccountDetails(sortedResults, options.allModels ?? false)
+}
+
+/**
+ * Render detailed per-account quota tables (model-level reset times)
+ */
+function renderAccountDetails(
+  results: AllAccountsQuotaResult[],
+  allModels: boolean
+): void {
+  for (const result of results) {
+    const snapshot = result.snapshot
+    if (!snapshot || result.status === 'error') continue
+
+    const models = allModels
+      ? snapshot.models
+      : snapshot.models.filter(m => !m.isAutocompleteOnly)
+
+    if (models.length === 0) continue
+
+    console.log(`\n👤 ${result.email}${result.isActive ? ' [*]' : ''}`)
+    console.log('─'.repeat(60))
+
+    const table = new Table({
+      head: ['Model', 'Remaining', 'Resets In'],
+      style: { head: ['cyan'], border: ['gray'] }
+    })
+
+    for (const model of models) {
+      table.push([
+        model.label,
+        formatModelRemaining(model),
+        formatTimeUntilReset(model.timeUntilResetMs)
+      ])
+    }
+
+    console.log(table.toString())
+  }
+}
+
+/**
+ * Format a model's remaining percentage for detail tables
+ */
+function formatModelRemaining(model: ModelQuotaInfo): string {
+  if (model.isExhausted) return '❌ EXHAUSTED'
+  if (model.remainingPercentage === undefined) return 'N/A'
+
+  const pct = Math.round(model.remainingPercentage * 100)
+  if (pct >= 75) return `🟢 ${pct}%`
+  if (pct >= 50) return `🟡 ${pct}%`
+  if (pct >= 25) return `🟠 ${pct}%`
+  return `🔴 ${pct}%`
+}
+
+/**
+ * Format milliseconds to human readable time (e.g. "20h 19m" or "3h 5m")
+ */
+function formatTimeUntilReset(ms?: number): string {
+  if (ms === undefined || ms <= 0) return 'N/A'
+
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60))
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`
+  }
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`
+  }
+  if (minutes > 0) {
+    return `${minutes}m`
+  }
+  return '<1m'
 }
 
 function formatCacheAge(seconds: number | undefined): string {

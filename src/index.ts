@@ -62,7 +62,12 @@ program
   .option('-a, --account <email>', 'Show quota for specific account')
   .option('--refresh', 'Force refresh (ignore cache)')
   .option('--all-models', 'Include autocomplete models (Gemini 2.5) in quota display')
-  .action(quotaCommand)
+  .option('--details', 'Show per-account model detail with reset times')
+  .argument('[account]', 'Account email or "all" to show all accounts')
+  .action((account, options) => {
+    if (account) options.account = account
+    quotaCommand(options)
+  })
 
 // Accounts command with subcommands
 const accountsCmd = program
