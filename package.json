@@ -9,6 +9,7 @@
   },
   "scripts": {
     "electron": "electron electron/main.js",
+    "dist:win": "npm run build && electron-builder --win portable",
     "build": "tsup",
     "dev": "tsx src/index.ts",
     "test": "vitest run",
@@ -34,6 +35,39 @@
     "README.md",
     "LICENSE"
   ],
+  "build": {
+    "appId": "com.2xx0.antigravity-usage",
+    "productName": "Antigravity Quota",
+    "directories": {
+      "output": "release"
+    },
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/**/*",
+      "images/icon.png",
+      "package.json",
+      "!electron/server.js"
+    ],
+    "asarUnpack": [
+      "dist/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "icon": "images/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Antigravity-Quota-${version}-portable.${ext}"
+    }
+  },
   "dependencies": {
     "@types/inquirer": "^9.0.9",
     "cli-table3": "^0.6.5",
@@ -45,6 +79,7 @@
   "devDependencies": {
     "@types/node": "^22.10.5",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",

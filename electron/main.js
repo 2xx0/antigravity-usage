@@ -60,6 +60,33 @@ ipcMain.on('window-close', () => {
   if (mainWindow) mainWindow.close();
 });
 
+function getCliInvocation(cmdArgs) {
+  if (app.isPackaged) {
+    const unpackedRoot = app.getAppPath().replace(/app\.asar$/, 'app.asar.unpacked');
+    const cli = path.join(unpackedRoot, 'dist', 'index.js');
+    return {
+      command: process.execPath,
+      args: [cli, ...cmdArgs],
+      options: {
+        env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+        windowsHide: true,
+        cwd: unpackedRoot
+      }
+    };
+  }
+  const projectRoot = path.dirname(__dirname);
+  const cli = path.join(projectRoot, 'dist', 'index.js');
+  return {
+    command: 'node',
+    args: [cli, ...cmdArgs],
+    options: {
+      env: process.env,
+      windowsHide: true,
+      cwd: projectRoot
+    }
+  };
+}
+
 let activeLoginProc = null;
 
 ipcMain.on('open-external', (_event, url) => {
@@ -82,12 +109,8 @@ ipcMain.handle('add-account', async (event) => {
   }
 
   return new Promise((resolve, reject) => {
-    const cli = path.join(path.dirname(__dirname), 'dist', 'index.js');
-    const proc = spawn('node', [cli, 'login'], {
-      env: process.env,
-      windowsHide: true,
-      cwd: path.dirname(__dirname)
-    });
+    const { command, args: spawnArgs, options } = getCliInvocation(['login']);
+    const proc = spawn(command, spawnArgs, options);
     activeLoginProc = proc;
 
     let stdout = '';
@@ -156,14 +179,10 @@ ipcMain.handle('add-account', async (event) => {
 
 ipcMain.handle('fetch-quota', async (_event, args) => {
   return new Promise((resolve, reject) => {
-    const cli = path.join(path.dirname(__dirname), 'dist', 'index.js');
     const cmdArgs = ['quota', ...(args || []), '--json'];
+    const { command, args: spawnArgs, options } = getCliInvocation(cmdArgs);
 
-    const proc = spawn('node', [cli, ...cmdArgs], {
-      env: process.env,
-      windowsHide: true,
-      cwd: path.dirname(__dirname)
-    });
+    const proc = spawn(command, spawnArgs, options);
 
     let stdout = '';
     let stderr = '';
