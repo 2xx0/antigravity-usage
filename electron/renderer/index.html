@@ -36,6 +36,29 @@
       </div>
     </div>
 
+    <nav class="app-tabs" role="tablist" aria-label="Source Tabs">
+      <button class="app-tab active" data-tab="overview" role="tab" aria-selected="true">
+        <span class="tab-dot ov"></span>
+        Overview
+      </button>
+      <button class="app-tab" data-tab="antigravity" role="tab" aria-selected="false">
+        <span class="tab-dot ag"></span>
+        Antigravity
+      </button>
+      <button class="app-tab" data-tab="opencode" role="tab" aria-selected="false">
+        <span class="tab-dot oc"></span>
+        OpenCode
+      </button>
+      <button class="app-tab" data-tab="claude" role="tab" aria-selected="false">
+        <span class="tab-dot cl"></span>
+        Claude
+      </button>
+      <button class="app-tab" data-tab="codex" role="tab" aria-selected="false">
+        <span class="tab-dot cx"></span>
+        Codex
+      </button>
+    </nav>
+
     <div class="win-controls">
       <button class="win-btn" id="winMin" title="Minimize" aria-label="Minimize">
         <svg viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="1.2" rx="0.6" fill="currentColor"/></svg>
@@ -49,8 +72,75 @@
     </div>
   </div>
 
-  <!-- Summary KPI bar + controls -->
-  <section class="topbar">
+  <!-- Summary KPI bar + controls (Overview) -->
+  <section class="topbar" id="ovTopbar">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Combined Tokens</span>
+          <span class="kpi-value mono" id="ovKpiTokens">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Best AG Account</span>
+          <span class="kpi-value" id="ovKpiBest" style="font-size:13.5px;">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Messages</span>
+          <span class="kpi-value mono" id="ovKpiMsgs">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Est. Cost</span>
+          <span class="kpi-value mono" id="ovKpiCost">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-pills" id="ovRangePills" role="tablist">
+        <button class="pill" data-range="today">Today</button>
+        <button class="pill" data-range="7d">7 Days</button>
+        <button class="pill" data-range="30d">30 Days</button>
+        <button class="pill active" data-range="all">All Time</button>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="oc-source-pill" title="Unified local + cloud overview">
+          <span class="tab-dot ov"></span> Unified View
+        </span>
+        <button class="refresh-btn" id="ovRefresh">
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Refresh All</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary KPI bar + controls (Antigravity) -->
+  <section class="topbar" id="agTopbar" style="display:none;">
     <div class="kpi-row" id="kpiRow">
       <div class="kpi-card">
         <div class="kpi-icon blue">
@@ -113,6 +203,13 @@
           <span class="switch-label">Autocomplete</span>
         </label>
 
+        <select id="autoRefreshSelect" class="sort-select" aria-label="Auto refresh interval" title="Auto-refresh interval">
+          <option value="0">Auto: Off</option>
+          <option value="5">Auto: 5m</option>
+          <option value="15">Auto: 15m</option>
+          <option value="30">Auto: 30m</option>
+        </select>
+
         <select id="sortSelect" class="sort-select" aria-label="Sort">
           <option value="remaining">Highest Quota</option>
           <option value="reset">Soonest Reset</option>
@@ -128,6 +225,73 @@
         </button>
 
         <button class="refresh-btn" id="refresh">
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary KPI bar + controls (OpenCode) -->
+  <section class="topbar" id="ocTopbar" style="display:none;">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Tokens</span>
+          <span class="kpi-value mono" id="ocKpiTokens">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Assistant Messages</span>
+          <span class="kpi-value mono" id="ocKpiMessages">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Est. Cost</span>
+          <span class="kpi-value mono" id="ocKpiCost">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Top Model</span>
+          <span class="kpi-value" id="ocKpiTopModel" style="font-size:14px;">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-pills" id="ocRangePills" role="tablist">
+        <button class="pill" data-range="today">Today</button>
+        <button class="pill" data-range="7d">7 Days</button>
+        <button class="pill" data-range="30d">30 Days</button>
+        <button class="pill active" data-range="all">All Time</button>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="oc-source-pill" id="ocSourcePill" title="Read-only local usage data">
+          <span class="tab-dot oc" id="ocSourceDot"></span> <span id="ocSourceLabel">Local SQLite</span>
+        </span>
+        <button class="refresh-btn" id="ocRefresh">
           <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
